@@ -19,12 +19,19 @@ export function chunkRows<T>(items: T[]): T[][] {
   return rows;
 }
 
+/** Ред картички с еднаква ширина; броят колони идва от chunkRows (3-2-2…), на малки екрани се пренарежда сам. */
+export function CardRow({ count, children }: { count: number; children: React.ReactNode }) {
+  return <div className="bb-cards" style={{ "--n": count } as React.CSSProperties}>{children}</div>;
+}
+
 export function ActivityCard({ a }: { a: Activity }) {
   return (
-    <Link href={`/deynosti/${a.slug}`} className="bb-card">
-      {a.imageUrl && <img src={cld(a.imageUrl, 760)} alt={a.name} loading="lazy" />}
+    <Link href={`/deynosti/${a.slug}`} className="bb-card" style={{ "--accent": a.color } as React.CSSProperties}>
+      <span className="bb-card-img">
+        {a.imageUrl && <img src={cld(a.imageUrl, 600)} alt={a.name} width={300} height={225} loading="lazy" />}
+      </span>
       <h3>{a.name}</h3>
-      <p>{a.tagline}</p>
+      <div className="bb-card-body"><div><p>{a.tagline}</p></div></div>
       <span className="bb-more">Научи повече</span>
     </Link>
   );
@@ -58,7 +65,7 @@ export function EventBlock({ e, past = false }: { e: Event; past?: boolean }) {
       {photos.length > 0 && (
         <div className={`bb-photos ${photos.length < 3 ? "md:!grid-cols-1 max-w-3xl mx-auto" : ""}`}>
           {photos.map((src, i) => (
-            <Link key={i} href={`/sabitiya/${e.slug}`}><img src={cld(src, 900)} alt="" loading="lazy" /></Link>
+            <Link key={i} href={`/sabitiya/${e.slug}`}><img src={cld(src, 900)} alt={`${e.title} – снимка ${i + 1}`} loading="lazy" /></Link>
           ))}
         </div>
       )}

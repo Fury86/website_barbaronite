@@ -142,6 +142,7 @@
 .site main { flex: 1; }
 .site h1, .site h2, .site h3, .site .display { font-family: var(--font-site); font-weight: 700; letter-spacing: 0; }
 .site h1 { font-size: 2.2rem; line-height: 1.3; }
+@media (max-width: 599px) { .site h1 { font-size: 1.7rem; } .site h2 { font-size: 1.6rem; } }
 .site h2 { font-size: 2rem; line-height: 1.5; }
 .site h3 { font-size: 1.25rem; line-height: 1.4; }
 .site p { max-width: 75ch; }
@@ -200,17 +201,39 @@
 .bb-more::before { content: "›"; font-size: 1.2em; margin-right: 5px; }
 .bb-more.red { color: var(--color-bb-red); }
 
-/* Картички за дейности (начало) */
-.bb-cards { width: 100%; max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
-.bb-card { background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.05); padding: 20px; width: 100%; max-width: 380px; display: flex; flex-direction: column; text-align: center; overflow: hidden; color: inherit; }
-.bb-card img { width: 100%; height: auto; border-radius: 12px; margin-bottom: 15px; }
-.bb-card h3 { font-size: 1rem; line-height: 1.4; min-height: 3em; margin-bottom: 10px; }
-.bb-card p { color: #333; margin-bottom: 15px; font-size: 1rem; }
+/* Картички за дейности (начало): еднакви по ширина и височина, снимката в кутия 4:3 */
+.bb-cards { display: grid; gap: 30px; justify-content: center; align-items: start; grid-template-columns: repeat(var(--n, 3), minmax(0, 380px)); }
+.bb-card { position: relative; background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.05); padding: 20px; display: flex; flex-direction: column; text-align: center; color: inherit; transition: transform .3s ease, box-shadow .3s ease; }
+.bb-card-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; border-radius: 12px; background: #f6f6fb; margin-bottom: 15px; overflow: hidden; }
+.bb-card-img img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+.bb-card > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 15px; }
+.bb-card h3 { font-size: 1.05rem; line-height: 1.4; margin-bottom: 8px; }
+.bb-card p { color: #333; margin: 0 0 15px; font-size: 1rem; }
 .bb-card .bb-more { margin-top: auto; align-self: center; }
+/* Описанието се разгъва плавно (grid-rows), без да зависи от височината на снимката */
+.bb-card-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .4s ease; }
+.bb-card-body > div { overflow: hidden; }
 @media (hover: hover) and (min-width: 960px) {
-  .bb-card { height: 235px; transition: transform .3s ease, height .5s ease; }
-  .bb-card:hover, .bb-card:focus-within { transform: translateY(-5px); height: 540px; }
+  .bb-card-body { grid-template-rows: 0fr; }
+  .bb-card-body > div > p { opacity: 0; transition: opacity .3s ease; }
+  .bb-card:hover, .bb-card:focus-visible, .bb-card:focus-within { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,.09); }
+  .bb-card:hover .bb-card-body, .bb-card:focus-visible .bb-card-body, .bb-card:focus-within .bb-card-body { grid-template-rows: 1fr; }
+  .bb-card:hover .bb-card-body > div > p, .bb-card:focus-within .bb-card-body > div > p { opacity: 1; }
 }
+@media (max-width: 959px) { .bb-cards { grid-template-columns: repeat(2, minmax(0, 380px)); } }
+@media (max-width: 599px) { .bb-cards { grid-template-columns: minmax(0, 420px); } }
+@media (prefers-reduced-motion: reduce) { .bb-card, .bb-card-body, .bb-card-body > div > p { transition: none; } }
+
+/* Малък надпис над главното заглавие */
+.bb-eyebrow { font-size: .9rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--color-bb-purple); margin-bottom: 6px; }
+
+/* Често задавани въпроси */
+.bb-faq details { background: #fff; border-radius: 14px; box-shadow: 0 8px 20px rgba(0,0,0,.05); padding: 0 20px; margin-bottom: 12px; }
+.bb-faq summary { cursor: pointer; list-style: none; font-weight: 700; padding: 16px 32px 16px 0; position: relative; }
+.bb-faq summary::-webkit-details-marker { display: none; }
+.bb-faq summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 1.5rem; line-height: 1; color: var(--color-bb-purple); transition: transform .2s ease; }
+.bb-faq details[open] summary::after { content: "–"; }
+.bb-faq details p { padding: 0 0 18px; color: var(--color-bb-muted); max-width: none; }
 
 /* Екип (начало) */
 .bb-team { background: #fff; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,.05); padding: 20px; width: 100%; max-width: 380px; display: flex; flex-direction: column; text-align: center; transition: background-color .2s; color: inherit; }
@@ -246,7 +269,8 @@
 .bb-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 959px) { .bb-photos { grid-template-columns: 1fr; max-width: 700px; margin: 20px auto 0; } }
 .bb-cta { background: var(--color-bb-blue-deep); color: #fff; text-align: center; padding: 55px 20px; }
-.bb-cta h2 { max-width: 650px; margin: 0 auto 20px; color: #fff; }
+.bb-cta h2 { max-width: 650px; margin: 0 auto 16px; color: #fff; }
+.bb-cta p { max-width: 560px; }
 
 /* Форми в сайта (закръглени полета като оригинала) */
 .site .input, .site .select, .site .textarea { border: 1px solid #ccc; border-radius: 35px; padding: 14px 20px; background: #fff; font-family: var(--font-site); }

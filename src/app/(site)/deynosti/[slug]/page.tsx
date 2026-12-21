@@ -5,8 +5,11 @@ import { getActiveSchedule, getActivityBySlug, getTeamMember } from "@/lib/data"
 import { renderMarkdown, excerptOf } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary";
 import { WEEKDAYS_SHORT } from "@/lib/format";
+
+const WEEKDAY_ISO = ["", "https://schema.org/Monday", "https://schema.org/Tuesday", "https://schema.org/Wednesday", "https://schema.org/Thursday", "https://schema.org/Friday", "https://schema.org/Saturday", "https://schema.org/Sunday"];
 import { FORMAT_LABEL } from "@/lib/labels";
 import { Section, WaveTitle } from "@/components/site/shell";
+import { JsonLd, SITE_URL, breadcrumbJsonLd, ogImage } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -14,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const a = await getActivityBySlug(slug);
   if (!a) return {};
-  return { title: a.name, description: a.tagline || excerptOf(a.description), alternates: { canonical: `/deynosti/${a.slug}` }, openGraph: a.imageUrl ? { images: [a.imageUrl] } : undefined };
+  return { title: a.name, description: a.tagline || excerptOf(a.description), alternates: { canonical: `/deynosti/${a.slug}` }, openGraph: a.imageUrl ? { images: [{ url: ogImage(a.imageUrl), width: 1200, height: 630 }] } : undefined };
 }
 
 export default async function ActivityPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,9 +26,29 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
   if (!a || !a.visible) notFound();
   const [teacher, { slots }] = await Promise.all([getTeamMember(a.teacherId), getActiveSchedule()]);
   const mine = slots.filter((s) => s.activitySlug === a.slug);
+  const courseJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: a.name,
+    description: a.tagline || excerptOf(a.description, 300),
+    url: `${SITE_URL}/deynosti/${a.slug}`,
+    image: a.imageUrl || undefined,
+    inLanguage: "bg",
+    provider: { "@id": `${SITE_URL}/#organization` },
+    ...(a.ages ? { audience: { "@type": "EducationalAudience", educationalRole: "student", audienceType: a.ages } } : {}),
+    ...(teacher ? { instructor: { "@type": "Person", name: teacher.name, jobTitle: teacher.roleTitle } } : {}),
+    hasCourseInstance: {
+      "@type": "CourseInstance",
+      courseMode: "Onsite",
+      location: { "@id": `${SITE_URL}/#organization` },
+      ...(mine.length ? { courseSchedule: { "@type": "Schedule", byDay: [...new Set(mine.map((m) => WEEKDAY_ISO[m.weekday]))] } } : {}),
+    },
+  };
 
   return (
     <Section className="!py-12 md:!py-16">
+      <JsonLd data={courseJsonLd} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Начало", path: "/" }, { name: "Дейности", path: "/deynosti" }, { name: a.name, path: `/deynosti/${a.slug}` }])} />
       <p className="text-center"><Link href="/deynosti" className="bb-more">Всички дейности</Link></p>
       <div className="text-center mt-6">
         {a.imageUrl && <img src={cld(a.imageUrl, 800)} alt="" className="mx-auto w-full max-w-[320px] h-auto mb-4" fetchPriority="high" />}

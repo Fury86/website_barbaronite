@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getBlocks, getPublishedPosts, getUpcomingEvents, getVisibleActivities, getVisibleTeam } from "@/lib/data";
-import { ActivityCard, EventBlock, PostCard, TeamCard, chunkRows } from "@/components/site/cards";
+import { ActivityCard, CardRow, EventBlock, PostCard, TeamCard, chunkRows } from "@/components/site/cards";
+import { Faq } from "@/components/site/faq";
 import { Section, WaveDivider, WaveTitle } from "@/components/site/shell";
 import { cld } from "@/lib/cloudinary";
 
@@ -9,21 +10,27 @@ export const revalidate = 3600;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [t, acts, team, events, posts] = await Promise.all([
-    getBlocks("Начало"), getVisibleActivities(), getVisibleTeam(), getUpcomingEvents(2), getPublishedPosts(3),
+  const [t, faq, acts, team, events, posts] = await Promise.all([
+    getBlocks("Начало"), getBlocks("Въпроси"), getVisibleActivities(), getVisibleTeam(), getUpcomingEvents(2), getPublishedPosts(3),
   ]);
 
   return (
     <>
-      {/* Кои сме ние */}
+      {/* Начало: единственият H1 на страницата е главното заглавие */}
       <section className="bb-hero">
         <div className="pic">
-          {t["home.hero.image"] && <img src={cld(t["home.hero.image"], 1100)} alt="Екипът на БарбарониТЕ" width={500} height={307} fetchPriority="high" />}
+          {t["home.hero.image"] && (
+            <img src={cld(t["home.hero.image"], 1100)} alt="Екипът на БарбарониТЕ" width={560} height={344} fetchPriority="high" />
+          )}
         </div>
         <div className="col">
-          <WaveTitle>{t["home.hero.title"]}</WaveTitle>
+          {t["home.hero.title"] && <p className="bb-eyebrow">{t["home.hero.title"]}</p>}
+          <WaveTitle as="h1">{t["home.h1"] || "Творчески център за деца и възрастни в София"}</WaveTitle>
           <p className="lead mt-2">{t["home.hero.text"]}</p>
-          <Link href="/za-nas" className="bb-button mt-5">Научи повече</Link>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link href="/zapisvane" className="bb-button">Запиши се</Link>
+            <Link href="/za-nas" className="bb-more self-center">За нас</Link>
+          </div>
         </div>
       </section>
       <WaveDivider />
@@ -33,7 +40,7 @@ export default async function HomePage() {
         <WaveTitle>{t["home.activities.title"]}</WaveTitle>
         <div className="grid gap-[30px] mt-6">
           {chunkRows(acts).map((row, i) => (
-            <div key={i} className="bb-cards">{row.map((a) => <ActivityCard key={a.id} a={a} />)}</div>
+            <CardRow key={i} count={row.length}>{row.map((a) => <ActivityCard key={a.id} a={a} />)}</CardRow>
           ))}
         </div>
       </Section>
@@ -43,7 +50,7 @@ export default async function HomePage() {
         <WaveTitle>{t["home.team.title"]}</WaveTitle>
         <div className="grid gap-[30px] mt-6">
           {chunkRows(team).map((row, i) => (
-            <div key={i} className="bb-cards">{row.map((m) => <TeamCard key={m.id} m={m} />)}</div>
+            <CardRow key={i} count={row.length}>{row.map((m) => <TeamCard key={m.id} m={m} />)}</CardRow>
           ))}
         </div>
       </Section>
@@ -64,9 +71,22 @@ export default async function HomePage() {
       {posts.length > 0 && (
         <Section sky>
           <WaveTitle>{t["home.news.title"]}</WaveTitle>
-          <div className="bb-cards mt-6">{posts.map((p) => <PostCard key={p.id} p={p} />)}</div>
+          <CardRow count={posts.length}>{posts.map((p) => <PostCard key={p.id} p={p} />)}</CardRow>
         </Section>
       )}
+
+      {/* Често задавани въпроси */}
+      <Faq t={faq} />
+
+      {/* Призив за записване */}
+      <div className="bb-cta">
+        <h2>{t["home.cta.title"] || "Елате на безплатен пробен урок"}</h2>
+        {t["home.cta.text"] && <p className="mx-auto mb-6 text-white/90">{t["home.cta.text"]}</p>}
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/zapisvane" className="bb-button">Запиши се</Link>
+          <Link href="/kontakti" className="bb-button">Контакти</Link>
+        </div>
+      </div>
     </>
   );
 }

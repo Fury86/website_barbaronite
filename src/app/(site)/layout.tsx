@@ -1,37 +1,41 @@
 import type { Metadata } from "next";
 import { getBlocks, getSettings } from "@/lib/data";
 import { SiteFooter, SiteHeader } from "@/components/site/shell";
+import { JsonLd, SITE_URL, ogImage, organizationJsonLd, siteIcons } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const s = await getSettings();
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://www.barbaronite.eu";
+  const [s, home] = await Promise.all([getSettings(), getBlocks("Начало")]);
   return {
-    metadataBase: new URL(base),
+    metadataBase: new URL(SITE_URL),
     title: { default: s.meta_title, template: `%s – ${s.site_name}` },
     description: s.meta_description,
-    openGraph: { siteName: s.site_name, locale: "bg_BG", type: "website" },
+    icons: siteIcons(),
+    openGraph: {
+      siteName: s.site_name,
+      locale: "bg_BG",
+      type: "website",
+      images: [{ url: ogImage(home["home.hero.image"]), width: 1200, height: 630, alt: s.site_name }],
+    },
+    twitter: { card: "summary_large_image" },
+    robots: { index: true, follow: true },
   };
 }
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [s, blocks] = await Promise.all([getSettings(), getBlocks("Общи")]);
-  // Структурирани данни за Google (локален бизнес) – адрес, телефон, социални мрежи от настройките.
+  // Структурирани данни за Google и AI търсачки: организацията (адрес, телефон, социални мрежи от настройките) и сайтът.
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: s.site_name,
-    description: s.meta_description,
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.barbaronite.eu",
-    telephone: s.phone,
-    email: s.email,
-    address: { "@type": "PostalAddress", streetAddress: s.address, addressLocality: "София", addressCountry: "BG" },
-    sameAs: [s.facebook, s.instagram, s.youtube].filter(Boolean),
+    "@graph": [
+      organizationJsonLd(s),
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: s.site_name, inLanguage: "bg", publisher: { "@id": `${SITE_URL}/#organization` } },
+    ],
   };
   return (
     <div className="site">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
       <SiteHeader siteName={s.site_name} phone={s.phone} />
       <main>{children}</main>
       <SiteFooter s={s} footerText={blocks["footer.text"] || s.tagline} />

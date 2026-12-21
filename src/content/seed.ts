@@ -21,13 +21,30 @@ export type SeedPost = { slug: string; title: string; excerpt: string; content: 
 
 export const PAGE_BLOCKS: SeedBlock[] = [
   // Начало
+  { key: "home.h1", page: "Начало", label: "Главно заглавие (H1) – това, което Google чете първо", multiline: false, content: "Творчески център за деца и възрастни в София", sortOrder: 0 },
   { key: "home.hero.image", page: "Начало", label: "Снимка в началото (адрес)", multiline: false, content: `${IMG}/v1778247894/BarbaroniTE_team_hd_lgrvki.png`, sortOrder: 1 },
-  { key: "home.hero.title", page: "Начало", label: "Заглавие в началото", multiline: false, content: "Кои сме ние?", sortOrder: 2 },
+  { key: "home.hero.title", page: "Начало", label: "Малък надпис над главното заглавие", multiline: false, content: "Кои сме ние?", sortOrder: 2 },
   { key: "home.hero.text", page: "Начало", label: "Текст под заглавието", multiline: true, content: "БарбарониТЕ е творчески център, посветен на развитието на умения и знания в сферата на изкуствата и науката за деца и възрастни. Нашата мисия е да вдъхновим всеки, който иска да изрази себе си чрез творчество, независимо от възрастта и опита.", sortOrder: 3 },
   { key: "home.activities.title", page: "Начало", label: "Заглавие на секция „Дейности“", multiline: false, content: "Нашите дейности", sortOrder: 4 },
   { key: "home.team.title", page: "Начало", label: "Заглавие на секция „Екип“", multiline: false, content: "Нашият екип", sortOrder: 5 },
   { key: "home.events.title", page: "Начало", label: "Заглавие на секция „Събития“", multiline: false, content: "Предстоящи събития", sortOrder: 6 },
   { key: "home.news.title", page: "Начало", label: "Заглавие на секция „Новини“", multiline: false, content: "Новини", sortOrder: 7 },
+  { key: "home.cta.title", page: "Начало", label: "Заглавие на синята лента в края", multiline: false, content: "Елате на безплатен пробен урок", sortOrder: 8 },
+  { key: "home.cta.text", page: "Начало", label: "Текст в синята лента в края", multiline: false, content: "Попълнете формата за записване и ще се свържем с вас, за да уточним ден, час и група.", sortOrder: 9 },
+  // Често задавани въпроси (начална страница + структурирани данни за Google и AI търсачки)
+  { key: "faq.title", page: "Въпроси", label: "Заглавие на секцията", multiline: false, content: "Често задавани въпроси", sortOrder: 0 },
+  { key: "faq.1.q", page: "Въпроси", label: "Въпрос 1", multiline: false, content: "За каква възраст са заниманията?", sortOrder: 1 },
+  { key: "faq.1.a", page: "Въпроси", label: "Отговор 1", multiline: true, content: "Работим с деца от 1 година до възрастни. Групите се сформират по възраст и ниво, а индивидуалните занимания се съобразяват изцяло с участника.", sortOrder: 2 },
+  { key: "faq.2.q", page: "Въпроси", label: "Въпрос 2", multiline: false, content: "Има ли пробен урок?", sortOrder: 3 },
+  { key: "faq.2.a", page: "Въпроси", label: "Отговор 2", multiline: true, content: "Да. Очакваме ви на безплатен пробен урок, след като попълните формата за записване – ще се свържем с вас, за да уточним ден и час.", sortOrder: 4 },
+  { key: "faq.3.q", page: "Въпроси", label: "Въпрос 3", multiline: false, content: "Какви дейности предлагате?", sortOrder: 5 },
+  { key: "faq.3.a", page: "Въпроси", label: "Отговор 3", multiline: true, content: "Пиано и солфеж, пеене, китара, актьорско майсторство, рисуване, български език и литература и математика – индивидуално и в малки групи.", sortOrder: 6 },
+  { key: "faq.4.q", page: "Въпроси", label: "Въпрос 4", multiline: false, content: "Къде се намира центърът?", sortOrder: 7 },
+  { key: "faq.4.a", page: "Въпроси", label: "Отговор 4", multiline: true, content: "В София, ж.к. Хаджи Димитър, ул. Васил Кънчев 26.", sortOrder: 8 },
+  { key: "faq.5.q", page: "Въпроси", label: "Въпрос 5", multiline: false, content: "Как се записвам?", sortOrder: 9 },
+  { key: "faq.5.a", page: "Въпроси", label: "Отговор 5", multiline: true, content: "През формата „Записване“ на сайта или по телефон. Ще ви потърсим, за да изберем подходяща група и час.", sortOrder: 10 },
+  { key: "faq.6.q", page: "Въпроси", label: "Въпрос 6", multiline: false, content: "Индивидуални или групови са заниманията?", sortOrder: 11 },
+  { key: "faq.6.a", page: "Въпроси", label: "Отговор 6", multiline: true, content: "И двете. Повечето дейности се предлагат както индивидуално, така и в малки групи – изберете според желанието и възрастта на детето.", sortOrder: 12 },
   // За нас
   { key: "about.image", page: "За нас", label: "Голямо лого/снимка горе (адрес)", multiline: false, content: `${IMG}/v1778756603/barbaronite_tvori_smelo_n9uc0c.png`, sortOrder: 1 },
   {

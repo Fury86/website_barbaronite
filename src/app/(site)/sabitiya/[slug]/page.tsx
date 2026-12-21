@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBlocks, getEventBySlug, isEventPast } from "@/lib/data";
+import { getBlocks, getEventBySlug, getSettings, isEventPast } from "@/lib/data";
 import { renderMarkdown, excerptOf } from "@/lib/markdown";
 import { formatRange } from "@/lib/format";
 import { cld } from "@/lib/cloudinary";
 import { galleryOf } from "@/components/site/cards";
 import { Section, WaveTitle } from "@/components/site/shell";
+import { JsonLd, SITE_URL, breadcrumbJsonLd, ogImage } from "@/lib/seo";
 
 export const revalidate = 3600;
 
@@ -15,17 +16,38 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const e = await getEventBySlug(slug);
   if (!e) return {};
   const img = e.coverUrl || galleryOf(e)[0];
-  return { title: e.title, description: e.excerpt || excerptOf(e.description), alternates: { canonical: `/sabitiya/${e.slug}` }, openGraph: img ? { images: [img] } : undefined };
+  return { title: e.title, description: e.excerpt || excerptOf(e.description), alternates: { canonical: `/sabitiya/${e.slug}` }, openGraph: img ? { images: [{ url: ogImage(img), width: 1200, height: 630 }] } : undefined };
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [e, common] = await Promise.all([getEventBySlug(slug), getBlocks("Общи")]);
+  const [e, common, s] = await Promise.all([getEventBySlug(slug), getBlocks("Общи"), getSettings()]);
   if (!e || !e.visible) notFound();
   const past = isEventPast(e);
   const photos = galleryOf(e);
+  const eventJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: e.title,
+    description: e.excerpt || excerptOf(e.description, 300),
+    url: `${SITE_URL}/sabitiya/${e.slug}`,
+    image: photos.length ? photos : undefined,
+    startDate: e.startsOn,
+    endDate: e.endsOn || e.startsOn,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: {
+      "@type": "Place",
+      name: e.location || s.site_name,
+      address: { "@type": "PostalAddress", streetAddress: e.location || s.address, addressLocality: "София", addressCountry: "BG" },
+    },
+    organizer: { "@id": `${SITE_URL}/#organization` },
+    inLanguage: "bg",
+  };
   return (
     <>
+      <JsonLd data={eventJsonLd} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Начало", path: "/" }, { name: "Събития", path: "/sabitiya" }, { name: e.title, path: `/sabitiya/${e.slug}` }])} />
       <Section className="!pt-10">
         <p className="text-center"><Link href="/sabitiya" className="bb-more">Всички събития</Link></p>
         <div className="text-center mt-6">
