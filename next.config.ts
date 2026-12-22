@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
+  // Втори адрес на същата карта: Search Console понякога „зацикля“ на вече подаден адрес
+  // с „Couldn't fetch“ и помага да се подаде нов.
+  async rewrites() {
+    return [{ source: "/sitemap-pages.xml", destination: "/sitemap.xml" }];
+  },
   // Старите адреси на статичния сайт водят към новите страници (важно за Google).
   async redirects() {
     return [

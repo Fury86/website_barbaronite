@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getPublishedPosts, getUpcomingEvents, getPastEvents, getVisibleActivities } from "@/lib/data";
 
-// Винаги от базата: кешираната карта можеше да остане стара, докато никой не я отваря,
-// и нови дейности и събития да липсват в нея при обхождане.
-export const dynamic = "force-dynamic";
+// Готов файл, за да отговаря веднага и на Google, без да чака базата. Обновява се при всеки
+// запис в панела (revalidateSite в actions/_shared.ts) и най-късно след час.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://www.barbaronite.eu";

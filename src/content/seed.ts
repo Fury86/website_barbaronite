@@ -212,7 +212,7 @@ export const SEED_EVENTS: SeedEvent[] = [
     gallery: [
       `${IMG}/v1779812967/237ff756e6a270dad39d0f87996d5a0ecefad1c4-ezgif.com-png-to-webp-converter_jp6xtk.webp`,
       `${IMG}/v1779812967/414f57eb550bf1cd1211364b120182b7e3dc2f4b-ezgif.com-png-to-webp-converter_jq1vm2.webp`,
-      `${IMG}/v1779812969/2f94f8c272d000c197a771264aff0536a145aa3a-ezgif.com-png-to-webp-converter_iqrmk2.webp`,
+      `${IMG}/v1779973109/2f94f8c272d000c197a771264aff0536a145aa3a_yonlxj.webp`,
     ].join("\n"),
     startsOn: "2026-06-01", endsOn: "2026-08-14", location: "БарбарониТЕ, ул. Васил Кънчев 26", registrationOpen: false,
   },
@@ -320,3 +320,11 @@ export const TAGLINE_UPDATES: Record<string, { old: string; next: string }> = {
     next: "Полудневна творческа занималня за деца от 1 до 3 години, в която те плавно се отделят от родителите си, социализират се и се забавляват в безопасна среда.",
   },
 };
+
+/** Снимки, качени наново в Cloudinary под друго име: старият адрес вече не съществува. */
+export const MOVED_IMAGES: { old: string; next: string }[] = [
+  {
+    old: "v1779812969/2f94f8c272d000c197a771264aff0536a145aa3a-ezgif.com-png-to-webp-converter_iqrmk2.webp",
+    next: "v1779973109/2f94f8c272d000c197a771264aff0536a145aa3a_yonlxj.webp",
+  },
+];

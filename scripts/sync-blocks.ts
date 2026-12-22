@@ -6,7 +6,7 @@
  */
 import { Pool } from "pg";
 import { DRAFT_POSTS } from "../src/content/draft-posts";
-import { ACTIVITY_SEO, META_DESCRIPTION, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, TAGLINE_UPDATES } from "../src/content/seed";
+import { ACTIVITY_SEO, META_DESCRIPTION, MOVED_IMAGES, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, TAGLINE_UPDATES } from "../src/content/seed";
 import { pgUrl } from "../src/db/url";
 
 const url = process.env.DATABASE_URL;
@@ -59,6 +59,14 @@ async function main() {
   for (const [slug, v] of Object.entries(TAGLINE_UPDATES)) {
     const r = await pool.query("update activities set tagline = $2, updated_at = now() where slug = $1 and btrim(tagline) = $3", [slug, v.next, v.old]);
     updated += r.rowCount ?? 0;
+  }
+
+  for (const { old, next } of MOVED_IMAGES) {
+    const r = await pool.query(
+      "update events set gallery = replace(gallery, $1, $2), cover_url = replace(cover_url, $1, $2), updated_at = now() where position($1 in gallery) > 0 or position($1 in cover_url) > 0",
+      [old, next],
+    );
+    if (r.rowCount) console.log(`[sync-blocks] сменен адрес на снимка в ${r.rowCount} събитие(я)`);
   }
 
   // Чернови на статии: всяка се добавя веднъж. Списъкът на вече добавените стои в settings,

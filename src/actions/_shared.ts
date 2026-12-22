@@ -7,6 +7,9 @@ export type ActionState = { error?: string; success?: string; fieldErrors?: Reco
 /** Опреснява всички публични страници след промяна в панела. */
 export function revalidateSite(): void {
   revalidatePath("/", "layout");
+  // тези два файла не минават през layout-а и иначе остават стари
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }
 
 export function str(fd: FormData, key: string): string {

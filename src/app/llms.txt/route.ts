@@ -4,7 +4,7 @@ import { excerptOf } from "@/lib/markdown";
 import { formatRange } from "@/lib/format";
 import { SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 /**
  * /llms.txt – кратко, фактическо описание на сайта за AI асистенти и търсачки
