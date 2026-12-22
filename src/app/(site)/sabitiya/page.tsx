@@ -5,7 +5,7 @@ import { PageTitle, Section, WaveDivider, WaveTitle } from "@/components/site/sh
 
 export const revalidate = 3600;
 export const generateMetadata = () =>
-  pageMeta({ path: "/sabitiya", title: "Събития, лагери и работилници за деца", description: "Летни академии, лагери, концерти и творчески работилници за деца, организирани от БарбарониТЕ в София и извън града." });
+  pageMeta({ path: "/sabitiya", title: "Събития за деца в София – лагери и работилници", description: "Летни академии, лагери, концерти и творчески работилници за деца, организирани от БарбарониТЕ в София и извън града." });
 
 export default async function EventsPage() {
   const [t, upcoming, past] = await Promise.all([getBlocks("Събития"), getUpcomingEvents(), getPastEvents(30)]);

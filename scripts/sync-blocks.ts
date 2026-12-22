@@ -5,7 +5,8 @@
  * и се попълват празните полета „В Google“ на дейностите. Изпълнява се при всеки build, след миграциите.
  */
 import { Pool } from "pg";
-import { ACTIVITY_SEO, META_DESCRIPTION, OLD_BLOCK_DEFAULTS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS } from "../src/content/seed";
+import { DRAFT_POSTS } from "../src/content/draft-posts";
+import { ACTIVITY_SEO, META_DESCRIPTION, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, TAGLINE_UPDATES } from "../src/content/seed";
 import { pgUrl } from "../src/db/url";
 
 const url = process.env.DATABASE_URL;
@@ -45,16 +46,35 @@ async function main() {
 
   let seo = 0;
   for (const [slug, v] of Object.entries(ACTIVITY_SEO)) {
+    const old = OLD_ACTIVITY_SEO[slug];
     const r = await pool.query(
       `update activities set
-         seo_title = case when seo_title = '' then $2 else seo_title end,
-         seo_description = case when seo_description = '' then $3 else seo_description end
-       where slug = $1 and (seo_title = '' or seo_description = '')`,
-      [slug, v.seoTitle, v.seoDescription],
+         seo_title = case when seo_title = any($4::text[]) then $2 else seo_title end,
+         seo_description = case when seo_description = any($5::text[]) then $3 else seo_description end
+       where slug = $1 and (seo_title = any($4::text[]) or seo_description = any($5::text[]))`,
+      [slug, v.seoTitle, v.seoDescription, ["", ...(old?.seoTitle ?? [])], ["", ...(old?.seoDescription ?? [])]],
     );
     seo += r.rowCount ?? 0;
   }
-  console.log(`[sync-blocks] нови блокове: ${added}, обновени начални текстове: ${updated}, дейности с попълнени полета за Google: ${seo}`);
+  for (const [slug, v] of Object.entries(TAGLINE_UPDATES)) {
+    const r = await pool.query("update activities set tagline = $2, updated_at = now() where slug = $1 and btrim(tagline) = $3", [slug, v.next, v.old]);
+    updated += r.rowCount ?? 0;
+  }
+
+  // Чернови на статии: всяка се добавя веднъж. Списъкът на вече добавените стои в settings,
+  // за да не се връща изтрита от екипа чернова.
+  const DRAFTS_KEY = "seeded_drafts";
+  const seen = new Set(((await pool.query("select value from settings where key = $1", [DRAFTS_KEY])).rows[0]?.value ?? "").split(",").filter(Boolean));
+  let drafts = 0;
+  for (const p of DRAFT_POSTS) {
+    if (seen.has(p.slug)) continue;
+    const r = await pool.query("insert into posts (slug, title, excerpt, content) values ($1, $2, $3, $4) on conflict (slug) do nothing", [p.slug, p.title, p.excerpt, p.content]);
+    drafts += r.rowCount ?? 0;
+    seen.add(p.slug);
+  }
+  await pool.query("insert into settings (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value", [DRAFTS_KEY, [...seen].join(",")]);
+
+  console.log(`[sync-blocks] нови блокове: ${added}, обновени начални текстове: ${updated}, дейности с обновени полета за Google: ${seo}, нови чернови: ${drafts}`);
 }
 
 main()

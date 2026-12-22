@@ -55,6 +55,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
       <div className="text-center mt-6">
         {a.imageUrl && <img src={cld(a.imageUrl, 800)} alt="" className="mx-auto w-full max-w-[320px] h-auto mb-4" fetchPriority="high" />}
         <WaveTitle as="h1">{a.name}</WaveTitle>
+        {a.seoTitle && a.seoTitle !== a.name && <p className="lead mx-auto text-[#555]">{a.seoTitle}</p>}
       </div>
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-10 mt-8 max-w-[1100px] mx-auto">

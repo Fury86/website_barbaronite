@@ -7,7 +7,7 @@ import { cld } from "@/lib/cloudinary";
 
 export const revalidate = 3600;
 export const generateMetadata = () =>
-  pageMeta({ path: "/deynosti", title: "Уроци и занимания за деца и възрастни в София", description: "Пиано, цигулка, солфеж, пеене, китара, актьорско майсторство, рисуване, БЕЛ, математика и полудневна яслена група в ж.к. Хаджи Димитър, София." });
+  pageMeta({ path: "/deynosti", title: "Уроци и занимания за деца и възрастни в София", description: "Пиано, цигулка, солфеж, пеене, китара, актьорско майсторство, рисуване, БЕЛ, математика и занималня за деца от 1 до 3 г. в ж.к. Хаджи Димитър, София." });
 
 export default async function ActivitiesPage() {
   const [t, acts] = await Promise.all([getBlocks("Дейности"), getVisibleActivities()]);
