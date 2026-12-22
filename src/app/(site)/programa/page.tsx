@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { getActiveSchedule, getBlocks } from "@/lib/data";
 import { ScheduleTable } from "@/components/site/cards";
 import { PageTitle, Section } from "@/components/site/shell";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Програма", description: "Седмичен график на заниманията в БарбарониТЕ.", alternates: { canonical: "/programa" } };
+export const generateMetadata = () =>
+  pageMeta({ path: "/programa", title: "Седмична програма на заниманията", description: "Дни и часове на груповите занимания в БарбарониТЕ, ж.к. Хаджи Димитър, София – музика, театър, рисуване, БЕЛ и математика." });
 
 export default async function SchedulePage() {
   const [t, { season, slots }] = await Promise.all([getBlocks("Програма"), getActiveSchedule()]);

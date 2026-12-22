@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { getBlocks, getVisibleActivities } from "@/lib/data";
 import { Section, WaveTitle } from "@/components/site/shell";
@@ -6,7 +6,8 @@ import { renderMarkdown } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Дейности", description: "Пиано, пеене, китара, актьорско майсторство, рисуване, БЕЛ и математика за деца и възрастни.", alternates: { canonical: "/deynosti" } };
+export const generateMetadata = () =>
+  pageMeta({ path: "/deynosti", title: "Уроци и занимания за деца и възрастни в София", description: "Пиано, цигулка, солфеж, пеене, китара, актьорско майсторство, рисуване, БЕЛ, математика и полудневна яслена група в ж.к. Хаджи Димитър, София." });
 
 export default async function ActivitiesPage() {
   const [t, acts] = await Promise.all([getBlocks("Дейности"), getVisibleActivities()]);

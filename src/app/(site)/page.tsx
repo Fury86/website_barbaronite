@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import Link from "next/link";
 import { getBlocks, getPublishedPosts, getUpcomingEvents, getVisibleActivities, getVisibleTeam } from "@/lib/data";
 import { ActivityCard, CardRow, EventBlock, PostCard, TeamCard, chunkRows } from "@/components/site/cards";
@@ -7,7 +7,7 @@ import { Section, WaveDivider, WaveTitle } from "@/components/site/shell";
 import { cld } from "@/lib/cloudinary";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const generateMetadata = () => pageMeta({ path: "/" });
 
 export default async function HomePage() {
   const [t, faq, acts, team, events, posts] = await Promise.all([
@@ -26,6 +26,7 @@ export default async function HomePage() {
         <div className="col">
           {t["home.hero.title"] && <p className="bb-eyebrow">{t["home.hero.title"]}</p>}
           <WaveTitle as="h1">{t["home.h1"] || "Творчески център за деца и възрастни в София"}</WaveTitle>
+          {t["home.hero.lead"] && <p className="lead mt-2 font-bold">{t["home.hero.lead"]}</p>}
           <p className="lead mt-2">{t["home.hero.text"]}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link href="/zapisvane" className="bb-button">Запиши се</Link>

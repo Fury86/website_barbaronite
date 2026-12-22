@@ -30,7 +30,7 @@ export function ActivityForm({ activity, teachers }: { activity?: Activity; teac
         <FormRow cols={3}>
           <Select name="format" label="Формат" defaultValue={a?.format ?? "both"} options={[{ value: "both", label: "Индивидуално и групово" }, { value: "individual", label: "Индивидуално" }, { value: "group", label: "Групово" }]} />
           <TextField name="ages" label="Възраст" defaultValue={a?.ages} placeholder="напр. 6+ г. или 1–7 клас" />
-          <TextField name="priceInfo" label="Цена (текст)" defaultValue={a?.priceInfo} placeholder="напр. 25 лв. / занятие" />
+          <TextField name="priceInfo" label="Цена (текст)" defaultValue={a?.priceInfo} placeholder="напр. 13 € / занятие" />
         </FormRow>
         <FormRow cols={3}>
           <Select name="teacherId" label="Преподавател" defaultValue={a?.teacherId ?? ""} options={[{ value: "", label: "— без —" }, ...teachers.map((t) => ({ value: t.id, label: t.name }))]} />
@@ -49,6 +49,10 @@ export function ActivityForm({ activity, teachers }: { activity?: Activity; teac
           <Checkbox name="visible" label="Показва се на сайта" defaultChecked={a?.visible ?? true} />
           <Checkbox name="allowRegistration" label="Позволява онлайн записване" defaultChecked={a?.allowRegistration ?? true} />
         </FormRow>
+      </Fieldset>
+      <Fieldset title="В Google">
+        <TextField name="seoTitle" label="Заглавие в Google" defaultValue={a?.seoTitle} maxLength={120} error={fe.seoTitle} hint="Най-добре до 46 знака, напр. „Уроци по китара в София“. Името на центъра се добавя само. Празно = името на дейността." />
+        <TextField name="seoDescription" label="Описание в Google" defaultValue={a?.seoDescription} maxLength={300} error={fe.seoDescription} hint="Най-добре до 155 знака: какво, къде и за кого. Празно = краткото описание." />
       </Fieldset>
       <div className="flex gap-3">
         <SubmitButton>{a ? "Запази промените" : "Създай дейността"}</SubmitButton>

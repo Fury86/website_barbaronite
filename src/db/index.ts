@@ -1,6 +1,7 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "./schema";
+import { pgUrl } from "./url";
 
 const url = process.env.DATABASE_URL;
 
@@ -16,7 +17,7 @@ const globalForDb = globalThis as unknown as { __bbDb?: Db };
 function connect(): Db {
   if (!url) throw new Error("DATABASE_URL липсва. Добавете Neon Postgres от Vercel Marketplace (Storage) или попълнете .env.local");
   const isLocal = /localhost|127\.0\.0\.1/.test(url);
-  const pool = new Pool({ connectionString: url, max: 3, ssl: isLocal ? undefined : { rejectUnauthorized: false } });
+  const pool = new Pool({ connectionString: pgUrl(url), max: 3, ssl: isLocal ? undefined : { rejectUnauthorized: false } });
   return drizzle(pool, { schema });
 }
 

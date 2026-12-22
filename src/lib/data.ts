@@ -17,6 +17,7 @@ import {
   type Post,
   type ScheduleSeason,
 } from "@/db";
+import { META_DESCRIPTION } from "@/content/seed";
 import { todayISO } from "./format";
 import * as fb from "./fallback";
 
@@ -36,8 +37,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   youtube: "",
   maps_url: "https://maps.google.com/?q=ул.+Васил+Кънчев+26,+София",
   meta_title: "БарбарониТЕ – творчески център за деца и възрастни в София",
-  meta_description:
-    "Пиано, пеене, китара, актьорско майсторство, рисуване, български език и математика за деца и възрастни в ж.к. Хаджи Димитър, София.",
+  meta_description: META_DESCRIPTION,
 };
 
 export async function getSettings(): Promise<Record<string, string>> {

@@ -35,7 +35,7 @@ export function EventForm({ event }: { event?: Event }) {
         </FormRow>
         <FormRow>
           <TextField name="location" label="Място" defaultValue={e?.location} placeholder="напр. БарбарониТЕ, ул. Васил Кънчев 26" />
-          <TextField name="priceInfo" label="Цена (текст)" defaultValue={e?.priceInfo} placeholder="напр. 250 лв. или Безплатно" />
+          <TextField name="priceInfo" label="Цена (текст)" defaultValue={e?.priceInfo} placeholder="напр. 130 € или Безплатно" />
         </FormRow>
       </Fieldset>
       <Fieldset title="Показване">

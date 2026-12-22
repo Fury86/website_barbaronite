@@ -18,10 +18,13 @@ export function renderMarkdown(md: string): string {
     },
     allowedSchemes: ["http", "https", "mailto", "tel"],
     transformTags: {
-      a: (tag, attribs) => ({
-        tagName: "a",
-        attribs: { ...attribs, rel: "noopener", ...(attribs.href?.startsWith("http") ? { target: "_blank" } : {}) },
-      }),
+      a: (tag, attribs) => {
+        // „www.barbaronite.eu“ в текст става http:// връзка – водим направо към https адреса, без пренасочване
+        const own = /^https?:\/\/(?:www\.)?barbaronite\.eu(?=[/?#]|$)/i;
+        const href = attribs.href?.replace(own, "https://www.barbaronite.eu");
+        const external = href?.startsWith("http") && !own.test(href);
+        return { tagName: "a", attribs: { ...attribs, ...(href ? { href } : {}), rel: "noopener", ...(external ? { target: "_blank" } : {}) } };
+      },
     },
   });
 }

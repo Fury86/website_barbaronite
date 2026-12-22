@@ -6,7 +6,8 @@ import { renderMarkdown, excerptOf } from "@/lib/markdown";
 import { formatDate } from "@/lib/format";
 import { cld } from "@/lib/cloudinary";
 import { Section, WaveTitle } from "@/components/site/shell";
-import { JsonLd, SITE_URL, breadcrumbJsonLd, ogImage } from "@/lib/seo";
+import { JsonLd, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta } from "@/lib/page-meta";
 
 export const revalidate = 3600;
 
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = await getPostBySlug(slug);
   if (!p || !p.publishedAt) return {};
-  return { title: p.title, description: p.excerpt || excerptOf(p.content), alternates: { canonical: `/novini/${p.slug}` }, openGraph: p.coverUrl ? { images: [{ url: ogImage(p.coverUrl), width: 1200, height: 630 }], type: "article" } : { type: "article" } };
+  return pageMeta({ path: `/novini/${p.slug}`, title: p.title, description: p.excerpt || excerptOf(p.content), image: p.coverUrl, article: { publishedTime: p.publishedAt.toISOString(), modifiedTime: p.updatedAt.toISOString() } });
 }
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -39,7 +40,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <JsonLd data={articleJsonLd} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Начало", path: "/" }, { name: "Новини", path: "/novini" }, { name: p.title, path: `/novini/${p.slug}` }])} />
       <article className="max-w-[800px] mx-auto">
-        <p className="text-center"><Link href="/novini" className="bb-more">Всички новини</Link></p>
+        <p className="text-center mx-auto"><Link href="/novini" className="bb-more">Всички новини</Link></p>
         <div className="text-center mt-6">
           <WaveTitle as="h1">{p.title}</WaveTitle>
           <p className="mx-auto text-[#666]">{formatDate(p.publishedAt)}</p>

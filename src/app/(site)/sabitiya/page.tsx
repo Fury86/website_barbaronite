@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { getBlocks, getPastEvents, getUpcomingEvents } from "@/lib/data";
 import { EventBlock } from "@/components/site/cards";
 import { PageTitle, Section, WaveDivider, WaveTitle } from "@/components/site/shell";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Събития", description: "Летни академии, лагери, концерти и работилници в БарбарониТЕ.", alternates: { canonical: "/sabitiya" } };
+export const generateMetadata = () =>
+  pageMeta({ path: "/sabitiya", title: "Събития, лагери и работилници за деца", description: "Летни академии, лагери, концерти и творчески работилници за деца, организирани от БарбарониТЕ в София и извън града." });
 
 export default async function EventsPage() {
   const [t, upcoming, past] = await Promise.all([getBlocks("Събития"), getUpcomingEvents(), getPastEvents(30)]);

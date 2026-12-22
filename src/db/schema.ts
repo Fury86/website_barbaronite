@@ -52,6 +52,8 @@ export const activities = pgTable("activities", {
   format: activityFormat("format").notNull().default("both"),
   ages: varchar("ages", { length: 80 }).notNull().default(""),
   priceInfo: varchar("price_info", { length: 200 }).notNull().default(""),
+  seoTitle: varchar("seo_title", { length: 120 }).notNull().default(""),
+  seoDescription: varchar("seo_description", { length: 300 }).notNull().default(""),
   teacherId: integer("teacher_id").references(() => teamMembers.id, { onDelete: "set null" }),
   allowRegistration: boolean("allow_registration").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),

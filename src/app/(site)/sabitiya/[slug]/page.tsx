@@ -7,7 +7,8 @@ import { formatRange } from "@/lib/format";
 import { cld } from "@/lib/cloudinary";
 import { galleryOf } from "@/components/site/cards";
 import { Section, WaveTitle } from "@/components/site/shell";
-import { JsonLd, SITE_URL, breadcrumbJsonLd, ogImage } from "@/lib/seo";
+import { JsonLd, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta } from "@/lib/page-meta";
 
 export const revalidate = 3600;
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const e = await getEventBySlug(slug);
   if (!e) return {};
   const img = e.coverUrl || galleryOf(e)[0];
-  return { title: e.title, description: e.excerpt || excerptOf(e.description), alternates: { canonical: `/sabitiya/${e.slug}` }, openGraph: img ? { images: [{ url: ogImage(img), width: 1200, height: 630 }] } : undefined };
+  return pageMeta({ path: `/sabitiya/${e.slug}`, title: e.title, description: [e.excerpt || excerptOf(e.description), formatRange(e.startsOn, e.endsOn), e.location].filter(Boolean).join(" · "), image: img });
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -36,11 +37,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     endDate: e.endsOn || e.startsOn,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: {
-      "@type": "Place",
-      name: e.location || s.site_name,
-      address: { "@type": "PostalAddress", streetAddress: e.location || s.address, addressLocality: "София", addressCountry: "BG" },
-    },
+    // Събитие с попълнено място (напр. лагер извън София) не бива да се обявява като софийско.
+    location: e.location
+      ? { "@type": "Place", name: e.location, address: { "@type": "PostalAddress", streetAddress: e.location, addressCountry: "BG" } }
+      : { "@type": "Place", name: s.site_name, address: { "@type": "PostalAddress", streetAddress: s.address, addressLocality: "София", addressCountry: "BG" } },
     organizer: { "@id": `${SITE_URL}/#organization` },
     inLanguage: "bg",
   };
@@ -49,7 +49,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <JsonLd data={eventJsonLd} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Начало", path: "/" }, { name: "Събития", path: "/sabitiya" }, { name: e.title, path: `/sabitiya/${e.slug}` }])} />
       <Section className="!pt-10">
-        <p className="text-center"><Link href="/sabitiya" className="bb-more">Всички събития</Link></p>
+        <p className="text-center mx-auto"><Link href="/sabitiya" className="bb-more">Всички събития</Link></p>
         <div className="text-center mt-6">
           <WaveTitle as="h1">{e.title}</WaveTitle>
           <p className="bb-date mx-auto">{formatRange(e.startsOn, e.endsOn)}{e.timeInfo && ` · ${e.timeInfo}`}</p>

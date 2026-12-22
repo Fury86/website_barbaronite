@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getActiveSchedule, getActivityBySlug, getTeamMember } from "@/lib/data";
+import { getActiveSchedule, getActivityBySlug, getTeamMember, getVisibleActivities } from "@/lib/data";
 import { renderMarkdown, excerptOf } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary";
 import { WEEKDAYS_SHORT } from "@/lib/format";
@@ -9,7 +9,8 @@ import { WEEKDAYS_SHORT } from "@/lib/format";
 const WEEKDAY_ISO = ["", "https://schema.org/Monday", "https://schema.org/Tuesday", "https://schema.org/Wednesday", "https://schema.org/Thursday", "https://schema.org/Friday", "https://schema.org/Saturday", "https://schema.org/Sunday"];
 import { FORMAT_LABEL } from "@/lib/labels";
 import { Section, WaveTitle } from "@/components/site/shell";
-import { JsonLd, SITE_URL, breadcrumbJsonLd, ogImage } from "@/lib/seo";
+import { JsonLd, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
+import { pageMeta } from "@/lib/page-meta";
 
 export const revalidate = 3600;
 
@@ -17,14 +18,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const a = await getActivityBySlug(slug);
   if (!a) return {};
-  return { title: a.name, description: a.tagline || excerptOf(a.description), alternates: { canonical: `/deynosti/${a.slug}` }, openGraph: a.imageUrl ? { images: [{ url: ogImage(a.imageUrl), width: 1200, height: 630 }] } : undefined };
+  return pageMeta({ path: `/deynosti/${a.slug}`, title: a.seoTitle || a.name, description: a.seoDescription || a.tagline || excerptOf(a.description), image: a.imageUrl });
 }
 
 export default async function ActivityPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const a = await getActivityBySlug(slug);
   if (!a || !a.visible) notFound();
-  const [teacher, { slots }] = await Promise.all([getTeamMember(a.teacherId), getActiveSchedule()]);
+  const [teacher, { slots }, all] = await Promise.all([getTeamMember(a.teacherId), getActiveSchedule(), getVisibleActivities()]);
+  const others = all.filter((x) => x.slug !== a.slug);
   const mine = slots.filter((s) => s.activitySlug === a.slug);
   const courseJsonLd = {
     "@context": "https://schema.org",
@@ -49,7 +51,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
     <Section className="!py-12 md:!py-16">
       <JsonLd data={courseJsonLd} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Начало", path: "/" }, { name: "Дейности", path: "/deynosti" }, { name: a.name, path: `/deynosti/${a.slug}` }])} />
-      <p className="text-center"><Link href="/deynosti" className="bb-more">Всички дейности</Link></p>
+      <p className="text-center mx-auto"><Link href="/deynosti" className="bb-more">Всички дейности</Link></p>
       <div className="text-center mt-6">
         {a.imageUrl && <img src={cld(a.imageUrl, 800)} alt="" className="mx-auto w-full max-w-[320px] h-auto mb-4" fetchPriority="high" />}
         <WaveTitle as="h1">{a.name}</WaveTitle>
@@ -91,6 +93,15 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
           </div>
         </aside>
       </div>
+
+      {others.length > 0 && (
+        <nav aria-labelledby="others-title" className="mt-14 text-center max-w-[900px] mx-auto">
+          <h2 id="others-title" className="mb-5">Други дейности</h2>
+          <ul className="flex flex-wrap justify-center gap-x-7 gap-y-3 list-none p-0 m-0">
+            {others.map((o) => <li key={o.id}><Link href={`/deynosti/${o.slug}`} className="bb-more">{o.name}</Link></li>)}
+          </ul>
+        </nav>
+      )}
     </Section>
   );
 }

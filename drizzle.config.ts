@@ -1,4 +1,5 @@
 import { defineConfig } from "drizzle-kit";
+import { pgUrl } from "./src/db/url";
 
 // За миграции се ползва директната (unpooled) връзка, ако е налична.
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
@@ -8,5 +9,5 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
-  dbCredentials: { url },
+  dbCredentials: { url: pgUrl(url) },
 });

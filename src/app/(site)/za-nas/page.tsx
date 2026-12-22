@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { getBlocks, getVisibleTeam } from "@/lib/data";
 import { Section, WaveTitle } from "@/components/site/shell";
 import { renderMarkdown } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "За нас", description: "Кои сме ние и кой преподава в БарбарониТЕ.", alternates: { canonical: "/za-nas" } };
+export const generateMetadata = () =>
+  pageMeta({ path: "/za-nas", title: "За нас и нашият екип", description: "Кои сме ние и кой преподава в БарбарониТЕ – преподаватели по музика, театър, рисуване, БЕЛ и математика в ж.к. Хаджи Димитър, София." });
 
 export default async function AboutPage() {
   const [t, team] = await Promise.all([getBlocks("За нас"), getVisibleTeam()]);
@@ -14,6 +15,7 @@ export default async function AboutPage() {
       <Section className="!pt-10">
         <div className="flex flex-col items-center gap-10">
           {t["about.image"] && <img src={cld(t["about.image"], 1400)} alt="БарбарониТЕ – твори смело" className="w-full max-w-[700px] h-auto" fetchPriority="high" />}
+          <WaveTitle as="h1">{t["about.title"] || "За нас"}</WaveTitle>
           <div className="text-content prose max-w-[900px] text-center [&_p]:mx-auto" dangerouslySetInnerHTML={{ __html: renderMarkdown(t["about.intro"] || "") }} />
         </div>
       </Section>

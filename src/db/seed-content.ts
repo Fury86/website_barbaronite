@@ -1,7 +1,7 @@
 import "server-only";
 import { count } from "drizzle-orm";
 import { db, activities, teamMembers, pageBlocks, scheduleSeasons, scheduleSlots, events, posts } from "@/db";
-import { PAGE_BLOCKS, SEED_ACTIVITIES, SEED_EVENTS, SEED_POSTS, SEED_SEASON, SEED_SLOTS, SEED_TEAM } from "@/content/seed";
+import { ACTIVITY_SEO, PAGE_BLOCKS, SEED_ACTIVITIES, SEED_EVENTS, SEED_POSTS, SEED_SEASON, SEED_SLOTS, SEED_TEAM } from "@/content/seed";
 
 async function isEmpty(table: typeof pageBlocks | typeof teamMembers | typeof activities | typeof scheduleSeasons | typeof events | typeof posts): Promise<boolean> {
   const [{ n }] = await db.select({ n: count() }).from(table);
@@ -16,7 +16,7 @@ export async function seedContent(): Promise<void> {
   const teamIds = Object.fromEntries((await db.select({ id: teamMembers.id, slug: teamMembers.slug }).from(teamMembers)).map((t) => [t.slug, t.id]));
 
   if (await isEmpty(activities)) {
-    await db.insert(activities).values(SEED_ACTIVITIES.map(({ teacherSlug, ...a }) => ({ ...a, teacherId: teamIds[teacherSlug] ?? null })));
+    await db.insert(activities).values(SEED_ACTIVITIES.map(({ teacherSlug, ...a }) => ({ ...a, ...ACTIVITY_SEO[a.slug], teacherId: teamIds[teacherSlug] ?? null })));
   }
   const activityIds = Object.fromEntries((await db.select({ id: activities.id, slug: activities.slug }).from(activities)).map((a) => [a.slug, a.id]));
 

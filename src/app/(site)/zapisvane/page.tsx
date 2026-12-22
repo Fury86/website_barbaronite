@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { getBlocks, getUpcomingEvents, getVisibleActivities } from "@/lib/data";
 import { RegisterForm } from "@/components/site/forms";
 import { PageTitle, Section } from "@/components/site/shell";
 import { formatRange } from "@/lib/format";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Записване", description: "Запишете се за занимание или събитие в БарбарониТЕ.", alternates: { canonical: "/zapisvane" } };
+export const generateMetadata = () =>
+  pageMeta({ path: "/zapisvane", title: "Записване за занимание или събитие", description: "Запишете се онлайн за урок, група или събитие в БарбарониТЕ, София. Първият урок е безплатен – ще ви потърсим, за да уточним ден и час." });
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ za?: string }> }) {
   const [{ za }, t, acts, events] = await Promise.all([searchParams, getBlocks("Записване"), getVisibleActivities(), getUpcomingEvents()]);

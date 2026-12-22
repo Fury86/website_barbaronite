@@ -1,6 +1,6 @@
 import "server-only";
 import type { Activity, Event, Post, ScheduleSeason, TeamMember } from "@/db/schema";
-import { PAGE_BLOCKS, SEED_ACTIVITIES, SEED_EVENTS, SEED_POSTS, SEED_SEASON, SEED_SLOTS, SEED_TEAM } from "@/content/seed";
+import { ACTIVITY_SEO, PAGE_BLOCKS, SEED_ACTIVITIES, SEED_EVENTS, SEED_POSTS, SEED_SEASON, SEED_SLOTS, SEED_TEAM } from "@/content/seed";
 import type { SlotView } from "./data";
 
 /**
@@ -17,6 +17,8 @@ export const fallbackActivities: Activity[] = SEED_ACTIVITIES.map(({ teacherSlug
   id: i + 1,
   format: format ?? "both",
   priceInfo: "",
+  seoTitle: ACTIVITY_SEO[a.slug]?.seoTitle ?? "",
+  seoDescription: ACTIVITY_SEO[a.slug]?.seoDescription ?? "",
   teacherId: teamBySlug[teacherSlug]?.id ?? null,
   allowRegistration: true,
   visible: true,
