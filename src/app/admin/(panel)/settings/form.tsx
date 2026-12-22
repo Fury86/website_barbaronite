@@ -21,7 +21,11 @@ export function SettingsForm({ values: v }: { values: Record<string, string> }) 
           <TextField name="s:email" label="Имейл (показва се на сайта)" type="email" defaultValue={v.email} />
           <TextField name="s:notify_email" label="Имейл за известия" type="email" defaultValue={v.notify_email} hint="Тук идват новите записвания и запитвания." />
         </FormRow>
-        <TextField name="s:maps_url" label="Линк към Google Maps" defaultValue={v.maps_url} />
+        <TextArea name="s:opening_hours" label="Работно време" defaultValue={v.opening_hours} rows={3} hint="По един ред, напр. „Пн–Пт 09:00–20:00“ и „Сб, Нд 08:30–18:00“. Да съвпада с профила в Google." />
+        <FormRow>
+          <TextField name="s:maps_url" label="Линк към Google Maps" defaultValue={v.maps_url} />
+          <TextField name="s:review_url" label="Линк за отзив в Google" defaultValue={v.review_url} />
+        </FormRow>
       </Fieldset>
       <Fieldset title="Социални мрежи">
         <FormRow cols={3}>

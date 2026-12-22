@@ -1,5 +1,6 @@
 "use server";
 
+import { announce } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -66,6 +67,7 @@ export async function saveActivityAction(_prev: ActionState, fd: FormData): Prom
     return errorState(e);
   }
   revalidateSite();
+  if (parsed.data.visible) announce([`/deynosti/${parsed.data.slug}`, "/deynosti"]);
   redirect("/admin/activities?saved=1");
 }
 

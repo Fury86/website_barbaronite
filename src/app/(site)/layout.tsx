@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getBlocks, getSettings } from "@/lib/data";
+import { getBlocks, getSettings, getVisibleActivities } from "@/lib/data";
 import { SiteFooter, SiteHeader } from "@/components/site/shell";
 import { JsonLd, SITE_URL, ogImage, organizationJsonLd, siteIcons } from "@/lib/seo";
 
@@ -24,12 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, blocks] = await Promise.all([getSettings(), getBlocks("Общи")]);
+  const [s, blocks, activities] = await Promise.all([getSettings(), getBlocks("Общи"), getVisibleActivities()]);
   // Структурирани данни за Google и AI търсачки: организацията (адрес, телефон, социални мрежи от настройките) и сайтът.
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      organizationJsonLd(s),
+      organizationJsonLd(s, activities),
       { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: s.site_name, inLanguage: "bg", publisher: { "@id": `${SITE_URL}/#organization` } },
     ],
   };

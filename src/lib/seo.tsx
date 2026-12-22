@@ -1,4 +1,6 @@
 import "server-only";
+import type { Activity } from "@/db";
+import { openingHoursJsonLd } from "@/lib/hours";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.barbaronite.eu";
 export const LOGO_URL = "https://res.cloudinary.com/dk4bzhxfg/image/upload/v1760971859/barbaronite_logo_bhkpkt.png";
@@ -26,20 +28,50 @@ export function ogImage(url: string | undefined | null): string {
   return cldT(src, "c_fill,g_auto,w_1200,h_630,f_jpg,q_auto");
 }
 
-export function organizationJsonLd(s: Record<string, string>) {
+export function organizationJsonLd(s: Record<string, string>, activities: Activity[] = []) {
+  const hours = openingHoursJsonLd(s.opening_hours);
   return {
     "@type": ["LocalBusiness", "EducationalOrganization"],
     "@id": `${SITE_URL}/#organization`,
     name: s.site_name,
+    // „барбароните“ е и име на анимация – изписванията на латиница помагат да не ни бъркат
+    alternateName: ["Barbaronite", "BarbaroniTE"],
     description: s.meta_description,
     url: SITE_URL,
     logo: LOGO_URL,
     image: LOGO_URL,
     telephone: s.phone,
     email: s.email,
-    address: { "@type": "PostalAddress", streetAddress: s.address, addressLocality: "София", addressCountry: "BG" },
+    address: { "@type": "PostalAddress", streetAddress: s.address, addressLocality: "София", postalCode: "1510", addressCountry: "BG" },
+    hasMap: s.maps_url || undefined,
     areaServed: { "@type": "City", name: "София" },
+    ...(hours.length ? { openingHoursSpecification: hours } : {}),
+    ...(activities.length
+      ? {
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "Дейности",
+            itemListElement: activities.map((a) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: a.seoTitle || a.name, description: a.tagline || undefined, url: `${SITE_URL}/deynosti/${a.slug}` },
+            })),
+          },
+        }
+      : {}),
     sameAs: [s.facebook, s.instagram, s.youtube].filter(Boolean),
+  };
+}
+
+/** Преподавател: същият @id се ползва и в курсовете, за да е ясно кой какво води. */
+export function personJsonLd(m: { slug: string; name: string; roleTitle: string; photoUrl?: string | null; bioPhotoUrl?: string | null }) {
+  return {
+    "@type": "Person",
+    "@id": `${SITE_URL}/za-nas#${m.slug}`,
+    name: m.name,
+    jobTitle: m.roleTitle || undefined,
+    image: m.bioPhotoUrl || m.photoUrl || undefined,
+    url: `${SITE_URL}/za-nas#${m.slug}`,
+    worksFor: { "@id": `${SITE_URL}/#organization` },
   };
 }
 

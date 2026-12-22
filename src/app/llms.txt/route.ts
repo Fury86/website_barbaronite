@@ -17,6 +17,8 @@ export async function GET() {
   const lines: string[] = [];
   lines.push(`# ${s.site_name}`, "", `> ${s.meta_description}`, "");
   lines.push(`Адрес: ${s.address}. Телефон: ${s.phone}. Имейл: ${s.email}. Език на сайта: български.`, "");
+  if (s.opening_hours) lines.push(`Работно време: ${s.opening_hours.split(/\r?\n/).filter(Boolean).join("; ")}.`, "");
+  if (s.maps_url) lines.push(`Google Maps: ${s.maps_url}`, "");
   lines.push("## Дейности (курсове)", "");
   for (const a of acts) {
     const meta = [a.ages && `възраст: ${a.ages}`, a.format === "both" ? "индивидуално и групово" : a.format === "group" ? "групово" : "индивидуално", a.priceInfo && `цена: ${a.priceInfo}`].filter(Boolean).join("; ");

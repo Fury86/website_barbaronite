@@ -21,6 +21,13 @@ export default async function ContactsPage() {
             <strong>Email:</strong> <a href={`mailto:${s.email}`} className="text-[#e74c3c]">{s.email}</a>
           </p>
           {s.maps_url && <p className="mt-3"><a href={s.maps_url} target="_blank" rel="noopener" className="bb-more">Виж на картата</a></p>}
+          {s.opening_hours && (
+            <div className="mt-4">
+              <strong>Работно време</strong>
+              <p style={{ whiteSpace: "pre-line" }}>{s.opening_hours}</p>
+            </div>
+          )}
+          {s.review_url && <p className="mt-3"><a href={s.review_url} target="_blank" rel="noopener" className="bb-more">Оставете отзив в Google</a></p>}
         </div>
         <div className="flex-[2] min-w-[300px]">
           <h1 className="mb-2">{t["contacts.title"] || "Елате и ни посетете"}</h1>

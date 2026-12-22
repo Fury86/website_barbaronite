@@ -1,5 +1,6 @@
 "use server";
 
+import { announce } from "@/lib/indexnow";
 import { redirect } from "next/navigation";
 import { eq, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -161,6 +162,7 @@ export async function saveEventAction(_prev: ActionState, fd: FormData): Promise
     return errorState(e);
   }
   revalidateSite();
+  if (parsed.data.visible) announce([`/sabitiya/${parsed.data.slug}`, "/sabitiya"]);
   redirect("/admin/events?saved=1");
 }
 
@@ -219,6 +221,7 @@ export async function savePostAction(_prev: ActionState, fd: FormData): Promise<
     return errorState(e);
   }
   revalidateSite();
+  if (publish) announce([`/novini/${parsed.data.slug}`, "/novini"]);
   redirect("/admin/news?saved=1");
 }
 

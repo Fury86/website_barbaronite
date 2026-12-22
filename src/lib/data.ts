@@ -17,7 +17,7 @@ import {
   type Post,
   type ScheduleSeason,
 } from "@/db";
-import { META_DESCRIPTION } from "@/content/seed";
+import { MAPS_URL, META_DESCRIPTION } from "@/content/seed";
 import { todayISO } from "./format";
 import * as fb from "./fallback";
 
@@ -35,7 +35,9 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   facebook: "https://www.facebook.com/barbaronitesofia/",
   instagram: "",
   youtube: "",
-  maps_url: "https://maps.google.com/?q=ул.+Васил+Кънчев+26,+София",
+  maps_url: MAPS_URL,
+  review_url: "https://search.google.com/local/writereview?placeid=ChIJyf28L_aPqkARQ9QM-Dqaaq4",
+  opening_hours: "",
   meta_title: "БарбарониТЕ – творчески център за деца и възрастни в София",
   meta_description: META_DESCRIPTION,
 };

@@ -6,7 +6,7 @@
  */
 import { Pool } from "pg";
 import { DRAFT_POSTS } from "../src/content/draft-posts";
-import { ACTIVITY_SEO, META_DESCRIPTION, MOVED_IMAGES, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, TAGLINE_UPDATES } from "../src/content/seed";
+import { ACTIVITY_SEO, MAPS_URL, META_DESCRIPTION, MOVED_IMAGES, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_MAPS_URLS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, TAGLINE_UPDATES } from "../src/content/seed";
 import { pgUrl } from "../src/db/url";
 
 const url = process.env.DATABASE_URL;
@@ -43,6 +43,8 @@ async function main() {
   }
   const meta = await pool.query("update settings set value = $1 where key = 'meta_description' and btrim(value) = any($2::text[])", [META_DESCRIPTION, OLD_META_DESCRIPTIONS]);
   updated += meta.rowCount ?? 0;
+  const maps = await pool.query("update settings set value = $1 where key = 'maps_url' and btrim(value) = any($2::text[])", [MAPS_URL, OLD_MAPS_URLS]);
+  updated += maps.rowCount ?? 0;
 
   let seo = 0;
   for (const [slug, v] of Object.entries(ACTIVITY_SEO)) {

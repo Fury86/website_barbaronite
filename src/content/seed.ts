@@ -328,3 +328,7 @@ export const MOVED_IMAGES: { old: string; next: string }[] = [
     next: "v1779973109/2f94f8c272d000c197a771264aff0536a145aa3a_yonlxj.webp",
   },
 ];
+
+/** Профилът на центъра в Google Maps (дотогава връзката беше само търсене по адрес). */
+export const MAPS_URL = "https://maps.google.com/maps?cid=12568027288191161411";
+export const OLD_MAPS_URLS = ["https://maps.google.com/?q=ул.+Васил+Кънчев+26,+София"];

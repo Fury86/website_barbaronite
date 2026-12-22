@@ -3,6 +3,7 @@ import { getBlocks, getVisibleTeam } from "@/lib/data";
 import { Section, WaveTitle } from "@/components/site/shell";
 import { renderMarkdown } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary";
+import { JsonLd, personJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600;
 export const generateMetadata = () =>
@@ -12,6 +13,7 @@ export default async function AboutPage() {
   const [t, team] = await Promise.all([getBlocks("За нас"), getVisibleTeam()]);
   return (
     <>
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": team.map(personJsonLd) }} />
       <Section className="!pt-10">
         <div className="flex flex-col items-center gap-10">
           {t["about.image"] && <img src={cld(t["about.image"], 1400)} alt="БарбарониТЕ – твори смело" className="w-full max-w-[700px] h-auto" fetchPriority="high" />}

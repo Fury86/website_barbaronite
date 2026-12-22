@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getActiveSchedule, getActivityBySlug, getTeamMember, getVisibleActivities } from "@/lib/data";
+import { getActiveSchedule, getActivityBySlug, getPublishedPosts, getTeamMember, getVisibleActivities } from "@/lib/data";
 import { renderMarkdown, excerptOf } from "@/lib/markdown";
 import { cld } from "@/lib/cloudinary";
 import { WEEKDAYS_SHORT } from "@/lib/format";
@@ -9,7 +9,7 @@ import { WEEKDAYS_SHORT } from "@/lib/format";
 const WEEKDAY_ISO = ["", "https://schema.org/Monday", "https://schema.org/Tuesday", "https://schema.org/Wednesday", "https://schema.org/Thursday", "https://schema.org/Friday", "https://schema.org/Saturday", "https://schema.org/Sunday"];
 import { FORMAT_LABEL } from "@/lib/labels";
 import { Section, WaveTitle } from "@/components/site/shell";
-import { JsonLd, SITE_URL, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd, SITE_URL, breadcrumbJsonLd, personJsonLd } from "@/lib/seo";
 import { pageMeta } from "@/lib/page-meta";
 
 export const revalidate = 3600;
@@ -25,7 +25,9 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const a = await getActivityBySlug(slug);
   if (!a || !a.visible) notFound();
-  const [teacher, { slots }, all] = await Promise.all([getTeamMember(a.teacherId), getActiveSchedule(), getVisibleActivities()]);
+  const [teacher, { slots }, all, posts] = await Promise.all([getTeamMember(a.teacherId), getActiveSchedule(), getVisibleActivities(), getPublishedPosts()]);
+  // статиите, които сочат към тази дейност
+  const related = posts.filter((p) => p.content.includes(`/deynosti/${a.slug}`)).slice(0, 4);
   const others = all.filter((x) => x.slug !== a.slug);
   const mine = slots.filter((s) => s.activitySlug === a.slug);
   const courseJsonLd = {
@@ -38,7 +40,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
     inLanguage: "bg",
     provider: { "@id": `${SITE_URL}/#organization` },
     ...(a.ages ? { audience: { "@type": "EducationalAudience", educationalRole: "student", audienceType: a.ages } } : {}),
-    ...(teacher ? { instructor: { "@type": "Person", name: teacher.name, jobTitle: teacher.roleTitle } } : {}),
+    ...(teacher ? { instructor: personJsonLd(teacher) } : {}),
     hasCourseInstance: {
       "@type": "CourseInstance",
       courseMode: "Onsite",
@@ -94,6 +96,15 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
           </div>
         </aside>
       </div>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-title" className="mt-14 text-center max-w-[900px] mx-auto">
+          <h2 id="related-title" className="mb-5">Прочетете още</h2>
+          <ul className="grid gap-3 list-none p-0 m-0">
+            {related.map((p) => <li key={p.id}><Link href={`/novini/${p.slug}`} className="bb-more">{p.title}</Link></li>)}
+          </ul>
+        </section>
+      )}
 
       {others.length > 0 && (
         <nav aria-labelledby="others-title" className="mt-14 text-center max-w-[900px] mx-auto">
