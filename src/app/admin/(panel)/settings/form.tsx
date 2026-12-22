@@ -34,6 +34,10 @@ export function SettingsForm({ values: v }: { values: Record<string, string> }) 
           <TextField name="s:youtube" label="YouTube" defaultValue={v.youtube} />
         </FormRow>
       </Fieldset>
+      <Fieldset title="Поверителност и статистика">
+        <TextField name="s:legal_name" label="Фирма и ЕИК" defaultValue={v.legal_name} hint="Показва се на страница „Поверителност“, напр. „Име ЕООД, ЕИК 123456789“." />
+        <TextField name="s:clarity_id" label="Microsoft Clarity – номер на проекта" defaultValue={v.clarity_id} hint="От clarity.microsoft.com → Settings → Overview (Project ID). Може да поставите и целия код. Празно = изключено и без лента за бисквитки." />
+      </Fieldset>
       <Fieldset title="SEO">
         <TextField name="s:meta_title" label="Заглавие за Google (начална страница)" defaultValue={v.meta_title} maxLength={70} hint="До 60–70 символа." />
         <TextArea name="s:meta_description" label="Описание за Google" defaultValue={v.meta_description} rows={3} hint="До 160 символа." />

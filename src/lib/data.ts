@@ -38,6 +38,8 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   maps_url: MAPS_URL,
   review_url: "https://search.google.com/local/writereview?placeid=ChIJyf28L_aPqkARQ9QM-Dqaaq4",
   opening_hours: "",
+  clarity_id: "",
+  legal_name: "",
   meta_title: "БарбарониТЕ – творчески център за деца и възрастни в София",
   meta_description: META_DESCRIPTION,
 };

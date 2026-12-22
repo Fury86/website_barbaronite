@@ -9,6 +9,7 @@ import { assertUser, hashPassword } from "@/lib/auth";
 import { logAction } from "@/lib/audit";
 import { notify } from "@/lib/email";
 import { DEFAULT_SETTINGS } from "@/lib/data";
+import { clarityIdOf } from "@/lib/clarity";
 import * as fb from "@/lib/fallback";
 import { type ActionState, str, bool, int, optInt, zodErrors, errorState, revalidateSite } from "./_shared";
 
@@ -33,6 +34,9 @@ export async function saveBlocksAction(_prev: ActionState, fd: FormData): Promis
 // ---------- Настройки ----------
 export async function saveSettingsAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const user = await assertUser("admin");
+  const clarity = str(fd, "s:clarity_id");
+  if (clarity && !clarityIdOf(clarity)) return { error: "Номерът на проекта в Clarity не изглежда правилен. Копирайте го от Settings → Overview." };
+  if (clarity) fd.set("s:clarity_id", clarityIdOf(clarity));
   try {
     for (const key of Object.keys(DEFAULT_SETTINGS)) {
       const v = fd.get(`s:${key}`);

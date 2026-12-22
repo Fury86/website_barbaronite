@@ -4,6 +4,7 @@ import { db, registrations, inquiries } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { logoutAction } from "@/actions/auth";
 import { AdminNav } from "@/components/admin/nav";
+import { NoTracking } from "@/components/site/consent";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Панел – БарбарониТЕ", robots: { index: false, follow: false } };
@@ -15,7 +16,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     db.select({ newInq: count() }).from(inquiries).where(and(eq(inquiries.status, "new"))),
   ]);
   return (
-    <div className="min-h-screen bg-admin-bg lg:grid lg:grid-cols-[250px_1fr]">
+    <div className="min-h-screen bg-admin-bg lg:grid lg:grid-cols-[250px_1fr]" data-clarity-mask="True">
+      <NoTracking />
       <aside className="bg-white border-b lg:border-b-0 lg:border-r border-line p-4 lg:p-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
         <div className="mb-4">
           <Link href="/admin" className="display text-xl block">БарбарониТЕ</Link>

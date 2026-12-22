@@ -70,7 +70,10 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
             <dl className="grid gap-3">
               <div><dt className="text-sm text-[#666]">Формат</dt><dd className="font-bold">{FORMAT_LABEL[a.format]}</dd></div>
               {a.ages && <div><dt className="text-sm text-[#666]">Възраст</dt><dd className="font-bold">{a.ages}</dd></div>}
-              {a.priceInfo && <div><dt className="text-sm text-[#666]">Цена</dt><dd className="font-bold">{a.priceInfo}</dd></div>}
+              <div>
+                <dt className="text-sm text-[#666]">Цена</dt>
+                <dd className="font-bold">{a.priceInfo || <Link href={`/kontakti#tsena=${encodeURIComponent(a.name)}`} className="text-bb-link hover:underline">Попитайте за цена</Link>}</dd>
+              </div>
               {mine.length > 0 && (
                 <div>
                   <dt className="text-sm text-[#666]">В програмата</dt>

@@ -21,7 +21,7 @@ export async function GET() {
   if (s.maps_url) lines.push(`Google Maps: ${s.maps_url}`, "");
   lines.push("## Дейности (курсове)", "");
   for (const a of acts) {
-    const meta = [a.ages && `възраст: ${a.ages}`, a.format === "both" ? "индивидуално и групово" : a.format === "group" ? "групово" : "индивидуално", a.priceInfo && `цена: ${a.priceInfo}`].filter(Boolean).join("; ");
+    const meta = [a.ages && `възраст: ${a.ages}`, a.format === "both" ? "индивидуално и групово" : a.format === "group" ? "групово" : "индивидуално", `цена: ${a.priceInfo || "по запитване"}`].filter(Boolean).join("; ");
     lines.push(`- [${a.name}](${SITE_URL}/deynosti/${a.slug}): ${a.tagline || excerptOf(a.description, 200)}${meta ? ` (${meta})` : ""}`);
   }
   lines.push("", "## Екип", "");

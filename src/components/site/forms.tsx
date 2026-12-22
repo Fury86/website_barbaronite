@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { contactAction, registerAction } from "@/actions/misc";
 import { StartedAt, SubmitButton } from "@/components/admin/client";
 import { Select, TextArea, TextField } from "@/components/admin/fields";
@@ -22,12 +23,32 @@ function Result({ state }: { state: { error?: string; success?: string } | null 
   );
 }
 
+function PrivacyNote() {
+  return <p className="text-sm text-[#666]">Данните се ползват само за да се свържем с вас. <Link href="/poveritelnost" className="underline">Поверителност</Link></p>;
+}
+
+/** „/kontakti#tsena=Пиано“ идва от страница на дейност и подготвя запитване за цена. */
+function usePriceQuestion(): string {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    const m = location.hash.match(/^#tsena=(.+)$/);
+    if (!m) return;
+    try {
+      const name = decodeURIComponent(m[1]).slice(0, 120);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- адресът се чете само в браузъра
+      setText(`Здравейте, моля за цена за „${name}“.\nЗа кого е (възраст) и удобни дни: `);
+    } catch { /* повреден адрес – празна форма */ }
+  }, []);
+  return text;
+}
+
 export function ContactForm() {
+  const question = usePriceQuestion();
   const [state, action] = useActionState(contactAction, null);
   const fe = state?.fieldErrors ?? {};
   if (state?.success) return <Result state={state} />;
   return (
-    <form action={action} className="grid gap-4">
+    <form action={action} className="grid gap-4" data-clarity-mask="True">
       <StartedAt /><Honeypot />
       <Result state={state} />
       <TextField name="name" label="Вашето име" required error={fe.name} />
@@ -35,8 +56,9 @@ export function ContactForm() {
         <TextField name="phone" label="Телефон" type="tel" error={fe.phone} />
         <TextField name="email" label="Имейл" type="email" error={fe.email} />
       </div>
-      <TextArea name="message" label="Съобщение" required rows={5} error={fe.message} hint="" />
+      <TextArea key={question} name="message" label="Съобщение" required rows={5} defaultValue={question} error={fe.message} hint="" />
       <div className="text-center sm:text-left"><SubmitButton className="bb-button wide">Изпрати</SubmitButton></div>
+      <PrivacyNote />
     </form>
   );
 }
@@ -48,7 +70,7 @@ export function RegisterForm({ targets, preselected }: { targets: Target[]; pres
   const fe = state?.fieldErrors ?? {};
   if (state?.success) return <Result state={state} />;
   return (
-    <form action={action} className="grid gap-4">
+    <form action={action} className="grid gap-4" data-clarity-mask="True">
       <StartedAt /><Honeypot />
       <Result state={state} />
       <Select name="target" label="За какво се записвате" required defaultValue={preselected ?? ""} options={[{ value: "", label: "— изберете —" }, ...targets]} error={fe.target} />
@@ -63,6 +85,7 @@ export function RegisterForm({ targets, preselected }: { targets: Target[]; pres
       </div>
       <TextArea name="message" label="Бележка" rows={3} error={fe.message} hint="Предпочитани дни/часове, опит досега, въпроси." />
       <div className="text-center sm:text-left"><SubmitButton className="bb-button wide">Запиши се</SubmitButton></div>
+      <PrivacyNote />
     </form>
   );
 }

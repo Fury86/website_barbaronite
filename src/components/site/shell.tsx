@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone, PhoneCall } from "lucide-react";
 import { SiteNav } from "./nav";
+import { CookieSettingsButton } from "./consent";
 import { NAV } from "./nav-items";
 
 const LOGO = "https://res.cloudinary.com/dk4bzhxfg/image/upload/f_auto,q_auto,w_360/v1760971859/barbaronite_logo_bhkpkt.png";
@@ -20,7 +21,7 @@ export function SiteHeader({ siteName, phone }: { siteName: string; phone: strin
   );
 }
 
-export function SiteFooter({ s, footerText }: { s: Record<string, string>; footerText: string }) {
+export function SiteFooter({ s, footerText, cookies = false }: { s: Record<string, string>; footerText: string; cookies?: boolean }) {
   const social = [
     { href: s.facebook, label: "Facebook" },
     { href: s.instagram, label: "Instagram" },
@@ -55,7 +56,11 @@ export function SiteFooter({ s, footerText }: { s: Record<string, string>; foote
       </div>
       <div className="bottom">
         <span>© {new Date().getFullYear()} {s.site_name} | Всички права запазени</span>
-        <Link href="/admin">Вход за екипа</Link>
+        <Link href="/poveritelnost">Поверителност</Link>
+        {cookies && <CookieSettingsButton />}
+        {/* обикновена връзка: пълно зареждане, за да не остане включена аналитика в панела */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/admin">Вход за екипа</a>
       </div>
     </footer>
   );
