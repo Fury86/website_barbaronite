@@ -6,7 +6,7 @@
  */
 import { Pool } from "pg";
 import { DRAFT_POSTS } from "../src/content/draft-posts";
-import { ACTIVITY_SEO, MAPS_URL, META_DESCRIPTION, MOVED_IMAGES, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_MAPS_URLS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, TAGLINE_UPDATES } from "../src/content/seed";
+import { ACTIVITY_SEO, MAPS_URL, META_DESCRIPTION, MOVED_IMAGES, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_MAPS_URLS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, SETTINGS_ONCE, TAGLINE_UPDATES } from "../src/content/seed";
 import { pgUrl } from "../src/db/url";
 
 const url = process.env.DATABASE_URL;
@@ -70,6 +70,15 @@ async function main() {
     );
     if (r.rowCount) console.log(`[sync-blocks] сменен адрес на снимка в ${r.rowCount} събитие(я)`);
   }
+
+  const onceSeen = new Set(((await pool.query("select value from settings where key = 'seeded_settings'")).rows[0]?.value ?? "").split(",").filter(Boolean));
+  for (const [key, value] of Object.entries(SETTINGS_ONCE)) {
+    if (onceSeen.has(key)) continue;
+    const r = await pool.query("insert into settings (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value where btrim(settings.value) = ''", [key, value]);
+    updated += r.rowCount ?? 0;
+    onceSeen.add(key);
+  }
+  await pool.query("insert into settings (key, value) values ('seeded_settings', $1) on conflict (key) do update set value = excluded.value", [[...onceSeen].join(",")]);
 
   // Чернови на статии: всяка се добавя веднъж. Списъкът на вече добавените стои в settings,
   // за да не се връща изтрита от екипа чернова.

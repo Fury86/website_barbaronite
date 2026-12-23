@@ -378,3 +378,9 @@ export const MOVED_IMAGES: { old: string; next: string }[] = [
 /** Профилът на центъра в Google Maps (дотогава връзката беше само търсене по адрес). */
 export const MAPS_URL = "https://maps.google.com/maps?cid=12568027288191161411";
 export const OLD_MAPS_URLS = ["https://maps.google.com/?q=ул.+Васил+Кънчев+26,+София"];
+
+/**
+ * Настройки, които се попълват веднъж, ако в панела са празни. После важи само панелът:
+ * изтрита оттам стойност не се връща. Номерът в Clarity е публичен – вижда се в кода на страницата.
+ */
+export const SETTINGS_ONCE: Record<string, string> = { clarity_id: "zxf67ojx58" };
