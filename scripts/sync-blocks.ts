@@ -6,7 +6,7 @@
  */
 import { Pool } from "pg";
 import { DRAFT_POSTS } from "../src/content/draft-posts";
-import { ACTIVITY_SEO, MAPS_URL, META_DESCRIPTION, MOVED_IMAGES, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_MAPS_URLS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, SETTINGS_ONCE, TAGLINE_UPDATES } from "../src/content/seed";
+import { ACTIVITY_SEO, BLOCK_PARTS, MAPS_URL, META_DESCRIPTION, MOVED_IMAGES, OLD_ACTIVITY_SEO, OLD_BLOCK_DEFAULTS, OLD_MAPS_URLS, OLD_META_DESCRIPTIONS, PAGE_BLOCKS, SETTINGS_ONCE, TAGLINE_UPDATES } from "../src/content/seed";
 import { pgUrl } from "../src/db/url";
 
 const url = process.env.DATABASE_URL;
@@ -39,6 +39,14 @@ async function main() {
     const next = PAGE_BLOCKS.find((b) => b.key === key)?.content;
     if (!next) continue;
     const r = await pool.query("update page_blocks set content = $2 where key = $1 and btrim(content) = any($3::text[])", [key, next, old]);
+    updated += r.rowCount ?? 0;
+  }
+  for (const { key, old, next } of BLOCK_PARTS) {
+    // формата в панела записва новите редове като \\r\\n
+    const r = await pool.query(
+      "update page_blocks set content = replace(replace(content, E'\\r\\n', E'\\n'), $2, $3) where key = $1 and position($2 in replace(content, E'\\r\\n', E'\\n')) > 0",
+      [key, old, next],
+    );
     updated += r.rowCount ?? 0;
   }
   const meta = await pool.query("update settings set value = $1 where key = 'meta_description' and btrim(value) = any($2::text[])", [META_DESCRIPTION, OLD_META_DESCRIPTIONS]);

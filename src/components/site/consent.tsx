@@ -19,7 +19,7 @@ function readChoice(): Choice | null {
   return null;
 }
 
-/** Clarity се зарежда едва след „Приемам“. Рекламните бисквитки остават изключени. */
+/** Clarity се зарежда едва след „Добре“. Рекламните бисквитки остават изключени. */
 function loadClarity(id: string) {
   const w = window as W;
   if (w.clarity) return;
@@ -71,11 +71,11 @@ export function CookieConsent({ clarityId }: { clarityId: string }) {
   return (
     <section className="bb-cookies" role="dialog" aria-label="Бисквитки">
       <p>
-        С ваше съгласие ползваме Microsoft Clarity, за да виждаме кои страници се отварят и къде се кликва. Без съгласие сайтът работи по същия начин. <Link href="/poveritelnost">Научете повече</Link>
+        Ползваме бисквитки, за да видим кое в сайта ви е полезно и да го подобрим. <Link href="/poveritelnost">Повече</Link>
       </p>
       <div className="actions">
-        <button type="button" onClick={() => decide("denied")}>Отказвам</button>
-        <button type="button" onClick={() => decide("granted")}>Приемам</button>
+        <button type="button" onClick={() => decide("granted")}>Добре</button>
+        <button type="button" className="plain" onClick={() => decide("denied")}>Не, благодаря</button>
       </div>
     </section>
   );
